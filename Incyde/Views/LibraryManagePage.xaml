@@ -1,0 +1,92 @@
+<Page
+    x:Class="Incyde.Views.LibraryManagePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:Incyde.Models"
+    Background="{ThemeResource PageBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="4,8,16,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="&#xE700;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnHamburgerClick" Background="Transparent"
+                    FontSize="18" Width="48" Height="48" />
+            <Button Grid.Column="1" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnBackClick" Background="Transparent"
+                    FontSize="18" Width="48" Height="48" />
+            <TextBlock Grid.Column="2" Text="媒体库" Style="{StaticResource TitleStyle}"
+                       VerticalAlignment="Center" Margin="4,0" />
+            <Button Grid.Column="3" Content="&#xE710;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnAddLibraryClick" Background="Transparent"
+                    FontSize="16" Width="48" Height="48"
+                    ToolTipService.ToolTip="添加媒体库" />
+        </Grid>
+
+        <!-- Browse All Button -->
+        <Button Grid.Row="1" HorizontalAlignment="Stretch" Margin="16,4,16,8"
+                Click="OnBrowseAllClick" Padding="16,14"
+                Background="{ThemeResource SurfaceBrush}">
+            <StackPanel Orientation="Horizontal">
+                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8F1;" FontSize="18"
+                          Foreground="{ThemeResource AccentBrush}" />
+                <TextBlock Text="浏览所有媒体" Margin="12,0,0,0" Style="{StaticResource BodyStyle}" />
+            </StackPanel>
+        </Button>
+
+        <!-- Library List -->
+        <ListView Grid.Row="2" x:Name="LibraryListView"
+                  ItemsSource="{x:Bind Libraries, Mode=OneWay}"
+                  SelectionMode="None" IsItemClickEnabled="True"
+                  ItemClick="OnLibraryClick">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="MinHeight" Value="64" />
+                    <Setter Property="Padding" Value="0" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:Library">
+                    <Grid Padding="16,12" MinHeight="60">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="48" />
+                            <ColumnDefinition Width="48" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStyle}" />
+                            <TextBlock Text="{x:Bind RootPath}" Style="{StaticResource CaptionStyle}"
+                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+
+                        <Button Grid.Column="1" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets"
+                                Background="Transparent" FontSize="14"
+                                Width="48" Height="48"
+                                ToolTipService.ToolTip="重新扫描"
+                                Tag="{x:Bind}" Click="OnRescanClick" />
+
+                        <Button Grid.Column="2" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets"
+                                Background="Transparent" FontSize="14"
+                                Width="48" Height="48"
+                                ToolTipService.ToolTip="移除"
+                                Tag="{x:Bind}" Click="OnRemoveClick" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

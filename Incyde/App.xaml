@@ -1,7 +1,93 @@
-﻿<Application
+<Application
     x:Class="Incyde.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Incyde">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FFF8F4EF" />
+                    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FF2D2A26" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF8C8279" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFE8E0D8" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#FF6B4C3B" />
+                    <SolidColorBrush x:Key="PaneBrush" Color="#FFF2EDE7" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FF1E1C1A" />
+                    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFF0EBE5" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF9C9488" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#FF3A3530" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#FFB8896E" />
+                    <SolidColorBrush x:Key="PaneBrush" Color="#FF2A2724" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
 
+            <FontFamily x:Key="AppContentFontFamily">Garamond, KaiTi</FontFamily>
+            <SolidColorBrush x:Key="OrnamentBrush" Color="#FF7B2E24" />
+            <SolidColorBrush x:Key="WaxSealBrush" Color="#FF9A2F28" />
+            <SolidColorBrush x:Key="GildedLineBrush" Color="#FFC79544" />
+            <ImageBrush x:Key="MedievalTextureBrush"
+                        ImageSource="ms-appx:///Assets/Themes/MedievalParchment.png"
+                        Stretch="UniformToFill"
+                        Opacity="0.16" />
+
+            <Style TargetType="Border" x:Key="MedievalPanelStyle">
+                <Setter Property="Background" Value="#FFF6E8C6" />
+                <Setter Property="BorderBrush" Value="{StaticResource OrnamentBrush}" />
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <Style TargetType="Border" x:Key="MedievalDividerStyle">
+                <Setter Property="Height" Value="2" />
+                <Setter Property="Background" Value="{StaticResource GildedLineBrush}" />
+            </Style>
+
+            <Style TargetType="Button" x:Key="MedievalButtonStyle">
+                <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+                <Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource OrnamentBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="12,8" />
+                <Setter Property="FontFamily" Value="{StaticResource AppContentFontFamily}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid Background="Transparent">
+                                <Path Stretch="Fill"
+                                      Fill="{TemplateBinding Background}"
+                                      Stroke="{TemplateBinding BorderBrush}"
+                                      StrokeThickness="1"
+                                      Data="M 10,0 L 94,0 L 104,9 L 99,36 L 90,44 L 0,44 L 0,10 Z" />
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="TextBlock" x:Key="TitleStyle">
+                <Setter Property="FontFamily" Value="{StaticResource AppContentFontFamily}" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+            </Style>
+            <Style TargetType="TextBlock" x:Key="BodyStyle">
+                <Setter Property="FontFamily" Value="{StaticResource AppContentFontFamily}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+            </Style>
+            <Style TargetType="TextBlock" x:Key="CaptionStyle">
+                <Setter Property="FontFamily" Value="{StaticResource AppContentFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource SecondaryTextBrush}" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

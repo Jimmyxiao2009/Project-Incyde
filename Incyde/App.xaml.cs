@@ -1,100 +1,254 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
+using System;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
+using Windows.Storage;
+using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Primitives;
-using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Imaging;
 using Windows.UI.Xaml.Navigation;
+using Incyde.Services;
+using Incyde.ViewModels;
+using Incyde.Views;
 
 namespace Incyde
 {
-    /// <summary>
-    /// 提供特定于应用程序的行为，以补充默认的应用程序类。
-    /// </summary>
     sealed partial class App : Application
     {
-        /// <summary>
-        /// 初始化单一实例应用程序对象。这是执行的创作代码的第一行，
-        /// 已执行，逻辑上等同于 main() 或 WinMain()。
-        /// </summary>
+        private const string ThemeSettingKey = "AppTheme";
+        private const string ChineseFontKey = "ChineseFont";
+        private const string EnglishFontKey = "EnglishFont";
+
+        public static PlaybackService Playback { get; private set; }
+        public static LibraryService Library { get; private set; }
+        public static MetadataService Metadata { get; private set; }
+        public static CoverArtService CoverArt { get; private set; }
+        public static CacheService Cache { get; private set; }
+        public static PlaylistService Playlists { get; private set; }
+        public static PlayerViewModel Player { get; private set; }
+
+        private const string MaxConcurrentKey = "MaxConcurrentRequests";
+
+        public static int MaxConcurrentRequests { get; private set; } = 3;
+
         public App()
         {
+            LoadTheme();
+            LoadMaxConcurrentRequests();
+            this.UnhandledException += OnUnhandledException;
             this.InitializeComponent();
             this.Suspending += OnSuspending;
+
+            Cache = new CacheService();
+            Metadata = new MetadataService();
+            CoverArt = new CoverArtService(Cache);
+            Library = new LibraryService(Metadata, CoverArt);
+            Playback = new PlaybackService();
+            Playlists = new PlaylistService();
         }
 
-        /// <summary>
-        /// 在应用程序由最终用户正常启动时进行调用。
-        /// 将在启动应用程序以打开特定文件等情况下使用。
-        /// </summary>
-        /// <param name="e">有关启动请求和过程的详细信息。</param>
-        protected override void OnLaunched(LaunchActivatedEventArgs e)
+        private void OnUnhandledException(object sender, Windows.UI.Xaml.UnhandledExceptionEventArgs e)
         {
-            Frame rootFrame = Window.Current.Content as Frame;
+            System.Diagnostics.Debug.WriteLine($"[App] UNHANDLED: {e.Message}");
+            System.Diagnostics.Debug.WriteLine($"[App] Exception: {e.Exception}");
+            System.Diagnostics.Debug.WriteLine($"[App] StackTrace: {e.Exception?.StackTrace}");
+            e.Handled = true;
+        }
 
-            // 不要在窗口已包含内容时重复应用程序初始化，
-            // 只需确保窗口处于活动状态
+        protected override async void OnLaunched(LaunchActivatedEventArgs e)
+        {
+            var rootFrame = Window.Current.Content as Frame;
+
             if (rootFrame == null)
             {
-                // 创建要充当导航上下文的框架，并导航到第一页
                 rootFrame = new Frame();
-
                 rootFrame.NavigationFailed += OnNavigationFailed;
-
-                if (e.PreviousExecutionState == ApplicationExecutionState.Terminated)
-                {
-                    //TODO: 从之前挂起的应用程序加载状态
-                }
-
-                // 将框架放在当前窗口中
                 Window.Current.Content = rootFrame;
             }
+
+            if (Player == null)
+                Player = new PlayerViewModel();
+
+            ApplyAppearanceResources();
 
             if (e.PrelaunchActivated == false)
             {
                 if (rootFrame.Content == null)
                 {
-                    // 当导航堆栈尚未还原时，导航到第一页，
-                    // 并通过将所需信息作为导航参数传入来配置
-                    // 参数
                     rootFrame.Navigate(typeof(MainPage), e.Arguments);
                 }
-                // 确保当前窗口处于活动状态
                 Window.Current.Activate();
+            }
+
+            try
+            {
+                await System.Threading.Tasks.Task.WhenAll(
+                    Library.LoadSavedLibrariesAsync(),
+                    Playlists.LoadAsync());
+
+                // 恢复播放状态（队列、播放模式、最近播放列表）
+                var restored = await Playback.RestoreStateAsync();
+                if (restored)
+                {
+                    // 告知 PlayerViewModel 已恢复的状态
+                    Player.RefreshFromPlayback();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[App] OnLaunched error: {ex}");
             }
         }
 
-        /// <summary>
-        /// 导航到特定页失败时调用
-        /// </summary>
-        ///<param name="sender">导航失败的框架</param>
-        ///<param name="e">有关导航失败的详细信息</param>
         void OnNavigationFailed(object sender, NavigationFailedEventArgs e)
         {
             throw new Exception("Failed to load Page " + e.SourcePageType.FullName);
         }
 
-        /// <summary>
-        /// 在将要挂起应用程序执行时调用。  在不知道应用程序
-        /// 无需知道应用程序会被终止还是会恢复，
-        /// 并让内存内容保持不变。
-        /// </summary>
-        /// <param name="sender">挂起的请求的源。</param>
-        /// <param name="e">有关挂起请求的详细信息。</param>
-        private void OnSuspending(object sender, SuspendingEventArgs e)
+        private async void OnSuspending(object sender, SuspendingEventArgs e)
         {
             var deferral = e.SuspendingOperation.GetDeferral();
-            //TODO: 保存应用程序状态并停止任何后台活动
-            deferral.Complete();
+            try
+            {
+                await Playback.SaveStateAsync();
+            }
+            finally
+            {
+                deferral.Complete();
+            }
+        }
+
+        private void LoadTheme()
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            var value = settings.Values[ThemeSettingKey] as string;
+            if (value == "Light")
+                this.RequestedTheme = ApplicationTheme.Light;
+            else if (value == "Dark")
+                this.RequestedTheme = ApplicationTheme.Dark;
+            else if (value == "Medieval")
+                this.RequestedTheme = ApplicationTheme.Light;
+        }
+
+        public static void SetTheme(string theme)
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            settings.Values[ThemeSettingKey] = theme;
+        }
+
+        public static string GetThemeSetting()
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            return settings.Values[ThemeSettingKey] as string ?? "System";
+        }
+
+        public static string GetChineseFont()
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            return settings.Values[ChineseFontKey] as string ?? "KaiTi";
+        }
+
+        public static string GetEnglishFont()
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            return settings.Values[EnglishFontKey] as string ?? "Garamond";
+        }
+
+        public static void SetChineseFont(string fontName)
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            settings.Values[ChineseFontKey] = string.IsNullOrWhiteSpace(fontName) ? "KaiTi" : fontName.Trim();
+            ApplyFontResource();
+        }
+
+        public static void SetEnglishFont(string fontName)
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            settings.Values[EnglishFontKey] = string.IsNullOrWhiteSpace(fontName) ? "Garamond" : fontName.Trim();
+            ApplyFontResource();
+        }
+
+        private static void ApplyAppearanceResources(ResourceDictionary resources)
+        {
+            ApplyFontResource(resources);
+
+            if (GetThemeSetting() != "Medieval")
+                return;
+
+            var dictionaries = resources.ThemeDictionaries;
+            var lightDictionary = dictionaries["Light"] as ResourceDictionary;
+            if (lightDictionary == null)
+                return;
+
+            lightDictionary["PageBackgroundBrush"] = new ImageBrush
+            {
+                ImageSource = new BitmapImage(new Uri("ms-appx:///Assets/Themes/MedievalParchment.png")),
+                Stretch = Stretch.UniformToFill
+            };
+            lightDictionary["PrimaryTextBrush"] = new SolidColorBrush(Color.FromArgb(255, 35, 24, 16));
+            lightDictionary["SecondaryTextBrush"] = new SolidColorBrush(Color.FromArgb(255, 82, 55, 34));
+            lightDictionary["SurfaceBrush"] = new SolidColorBrush(Color.FromArgb(255, 246, 232, 198));
+            lightDictionary["AccentBrush"] = new SolidColorBrush(Color.FromArgb(255, 124, 32, 28));
+            lightDictionary["PaneBrush"] = new SolidColorBrush(Color.FromArgb(255, 232, 202, 140));
+        }
+
+        private static void ApplyFontResource()
+        {
+            try
+            {
+                var resources = Current?.Resources;
+                if (resources == null)
+                    return;
+
+                ApplyFontResource(resources);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[App] ApplyFontResource skipped: {ex.Message}");
+            }
+        }
+
+        private static void ApplyAppearanceResources()
+        {
+            try
+            {
+                var resources = Current?.Resources;
+                if (resources == null)
+                    return;
+
+                ApplyAppearanceResources(resources);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[App] ApplyAppearanceResources skipped: {ex.Message}");
+            }
+        }
+
+        private static void ApplyFontResource(ResourceDictionary resources)
+        {
+            resources["AppContentFontFamily"] = new FontFamily($"{GetEnglishFont()}, {GetChineseFont()}");
+        }
+
+        private void LoadMaxConcurrentRequests()
+        {
+            var settings = ApplicationData.Current.LocalSettings;
+            var value = settings.Values[MaxConcurrentKey];
+            if (value != null && value is int)
+            {
+                var intVal = (int)value;
+                if (intVal > 0)
+                    MaxConcurrentRequests = intVal;
+            }
+        }
+
+        public static void SetMaxConcurrentRequests(int value)
+        {
+            if (value < 1) value = 1;
+            if (value > 16) value = 16;
+            MaxConcurrentRequests = value;
+            var settings = ApplicationData.Current.LocalSettings;
+            settings.Values[MaxConcurrentKey] = value;
         }
     }
 }
