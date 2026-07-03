@@ -1,0 +1,31 @@
+<Page
+    x:Class="Incyde.Views.DiscoverHubPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    NavigationCacheMode="Required"
+    Background="{ThemeResource PageBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Button Grid.Row="0" Content="&#xE700;" FontFamily="Segoe MDL2 Assets"
+                Click="OnHamburgerClick" Background="Transparent"
+                FontSize="18" Width="48" Height="48"
+                HorizontalAlignment="Left" Margin="4,0,0,0" />
+
+        <Pivot Grid.Row="1" x:Name="HubPivot" SelectionChanged="OnPivotChanged">
+            <PivotItem Header="发现">
+                <Frame x:Name="DiscoverFrame" />
+            </PivotItem>
+            <PivotItem Header="每日推荐">
+                <Frame x:Name="DailyFrame" />
+            </PivotItem>
+            <PivotItem Header="私人FM">
+                <Frame x:Name="FmFrame" />
+            </PivotItem>
+        </Pivot>
+    </Grid>
+</Page>

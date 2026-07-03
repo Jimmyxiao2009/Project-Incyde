@@ -1,0 +1,143 @@
+<Page
+    x:Class="Incyde.Views.DownloadsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:Incyde.Models"
+    xmlns:services="using:Incyde.Services"
+    Background="{ThemeResource PageBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="4,0,16,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" x:Name="HamburgerButton" Content="&#xE700;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnHamburgerClick" Background="Transparent" FontSize="18" Width="48" Height="48" />
+            <TextBlock Grid.Column="1" Text="下载" Style="{StaticResource TitleStyle}"
+                       VerticalAlignment="Center" Margin="4,0" />
+            <Button Grid.Column="2" Content="&#xE768;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnPlayAllClick" Background="Transparent" FontSize="16" Width="48" Height="48"
+                    ToolTipService.ToolTip="播放全部" />
+            <Button Grid.Column="3" Content="&#xE762;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnToggleMultiSelect" Background="Transparent" FontSize="16" Width="48" Height="48"
+                    ToolTipService.ToolTip="多选" />
+        </Grid>
+
+        <!-- Synced playlists -->
+        <StackPanel Grid.Row="1" x:Name="PlaylistsPanel" Padding="16,0,16,4" Visibility="Collapsed">
+            <TextBlock Text="已同步歌单" Style="{StaticResource CaptionStyle}" Opacity="0.7" Margin="0,4" />
+            <ListView x:Name="SyncedList" SelectionMode="None" IsItemClickEnabled="False" MaxHeight="180">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,6" MinHeight="44">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="40" Height="40" CornerRadius="4"
+                                    Background="{ThemeResource SurfaceBrush}">
+                                <Image Source="{Binding Cover}" Stretch="UniformToFill" Width="40" Height="40" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStyle}"
+                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <TextBlock Text="{Binding TrackCount}" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="&#xE895;" FontFamily="Segoe MDL2 Assets"
+                                    FontSize="14" Background="Transparent" Width="40" Height="40"
+                                    Click="OnSyncClick" ToolTipService.ToolTip="同步更新" />
+                            <Button Grid.Column="3" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets"
+                                    FontSize="14" Background="Transparent" Width="40" Height="40"
+                                    Click="OnRemovePlaylistClick" ToolTipService.ToolTip="移除记录" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </StackPanel>
+
+        <!-- Downloaded songs -->
+        <ListView Grid.Row="2" x:Name="SongList"
+                  SelectionMode="None" IsItemClickEnabled="True"
+                  ItemClick="OnItemClick" Padding="0,0,0,8">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinHeight" Value="56" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="16,8" MinHeight="52">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="4"
+                                Background="{ThemeResource SurfaceBrush}">
+                            <Grid>
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8D6;" FontSize="14"
+                                          Foreground="{ThemeResource SecondaryTextBrush}" />
+                                <Image Source="{Binding CoverUrl}" Stretch="UniformToFill" Width="44" Height="44" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="{Binding DisplayName}" Style="{StaticResource BodyStyle}"
+                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource CaptionStyle}"
+                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets"
+                                FontSize="14" Background="Transparent" Width="40" Height="40"
+                                Click="OnDeleteClick" ToolTipService.ToolTip="删除下载" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <StackPanel Grid.Row="2" x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Visibility="Collapsed">
+            <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE896;" FontSize="40"
+                      Foreground="{ThemeResource SecondaryTextBrush}" />
+            <TextBlock Text="还没有下载的歌曲" Margin="0,12,0,0"
+                       Style="{StaticResource CaptionStyle}" TextAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" x:Name="StatusPanel" Padding="16,6" Visibility="Collapsed"
+                    Background="{ThemeResource SurfaceBrush}">
+            <TextBlock x:Name="StatusText" Style="{StaticResource CaptionStyle}" />
+            <ProgressBar x:Name="StatusBar" Minimum="0" Maximum="100" Margin="0,4,0,0"
+                         Foreground="{ThemeResource AccentBrush}" />
+        </StackPanel>
+
+        <!-- 多选操作条：与 StatusPanel 共用 Row 3，二者均按可见性切换 -->
+        <Grid Grid.Row="3" x:Name="MultiSelectBar" Visibility="Collapsed"
+              Background="{ThemeResource PaneBrush}" Padding="8,6">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="全选" Click="OnSelectAllClick" Background="Transparent" Margin="4,0" />
+                <Button Content="播放" Click="OnPlaySelectedClick" Background="Transparent" Margin="4,0" />
+                <Button Content="删除" Click="OnDeleteSelectedClick" Background="Transparent" Margin="4,0" />
+                <Button Content="完成" Click="OnExitMultiSelectClick" Background="Transparent" Margin="4,0" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

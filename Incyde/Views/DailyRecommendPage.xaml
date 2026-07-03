@@ -1,0 +1,110 @@
+<Page
+    x:Class="Incyde.Views.DailyRecommendPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:Incyde.Models"
+    Background="{ThemeResource PageBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Top bar -->
+        <Grid Grid.Row="0" Padding="4,0,4,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" x:Name="HamburgerButton" Content="&#xE700;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnHamburgerClick" Background="Transparent" FontSize="18" Width="48" Height="48" />
+            <TextBlock Grid.Column="1" x:Name="TitleText" Text="每日推荐" Style="{StaticResource TitleStyle}"
+                       VerticalAlignment="Center" Margin="4,0" />
+            <Button Grid.Column="2" Content="&#xE762;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnToggleMultiSelect" Background="Transparent" FontSize="16" Width="48" Height="48"
+                    ToolTipService.ToolTip="多选" />
+            <Button Grid.Column="3" Content="&#xE768;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnPlayAllClick" Background="Transparent" FontSize="16" Width="48" Height="48"
+                    ToolTipService.ToolTip="播放全部" />
+        </Grid>
+
+        <!-- Song list -->
+        <ListView Grid.Row="1" x:Name="SongList"
+                  SelectionMode="None" IsItemClickEnabled="True"
+                  ItemClick="OnItemClick" Padding="0,0,0,8">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinHeight" Value="56" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="16,8" MinHeight="52">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="4"
+                                Background="{ThemeResource SurfaceBrush}">
+                            <Grid>
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8D6;" FontSize="14"
+                                          Foreground="{ThemeResource SecondaryTextBrush}" />
+                                <Image Source="{Binding CoverUrl}" Stretch="UniformToFill" Width="44" Height="44" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="{Binding DisplayName}" Style="{StaticResource BodyStyle}"
+                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource CaptionStyle}"
+                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="{Binding FavGlyph}" FontFamily="Segoe MDL2 Assets"
+                                FontSize="14" Background="Transparent" Width="40" Height="40"
+                                Click="OnFavClick" ToolTipService.ToolTip="收藏" />
+                        <Button Grid.Column="3" Content="&#xE896;" FontFamily="Segoe MDL2 Assets"
+                                FontSize="14" Background="Transparent" Width="40" Height="40"
+                                Click="OnRowDownloadClick" ToolTipService.ToolTip="下载" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Login needed -->
+        <StackPanel Grid.Row="1" x:Name="LoginPanel" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Visibility="Collapsed">
+            <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE77B;" FontSize="40"
+                      Foreground="{ThemeResource SecondaryTextBrush}" />
+            <TextBlock Text="登录后查看每日推荐" Margin="0,12,0,0"
+                       Style="{StaticResource CaptionStyle}" TextAlignment="Center" />
+            <Button Content="去登录" Click="OnGoLoginClick" HorizontalAlignment="Center" Margin="0,16,0,0" />
+        </StackPanel>
+
+        <!-- Status / empty -->
+        <TextBlock Grid.Row="1" x:Name="StatusText" Style="{StaticResource CaptionStyle}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   TextAlignment="Center" TextWrapping="Wrap" Margin="32,0" Visibility="Collapsed" />
+
+        <!-- Multi-select command bar -->
+        <Grid Grid.Row="2" x:Name="MultiSelectBar" Visibility="Collapsed"
+              Background="{ThemeResource PaneBrush}" Padding="8,6">
+            <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="全选" Click="OnSelectAllClick" Background="Transparent" Margin="4,0" />
+                    <Button Content="播放" Click="OnPlaySelectedClick" Background="Transparent" Margin="4,0" />
+                    <Button Content="收藏" Click="OnFavSelectedClick" Background="Transparent" Margin="4,0" />
+                    <Button Content="下载" Click="OnDownloadSelectedClick" Background="Transparent" Margin="4,0" />
+                    <Button Content="完成" Click="OnExitMultiSelectClick" Background="Transparent" Margin="4,0" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

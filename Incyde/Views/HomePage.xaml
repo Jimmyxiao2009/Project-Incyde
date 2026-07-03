@@ -1,0 +1,118 @@
+<Page
+    x:Class="Incyde.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:Incyde.Models"
+    Background="{ThemeResource PageBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="4,8,16,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="&#xE700;" FontFamily="Segoe MDL2 Assets"
+                    Click="OnHamburgerClick" Background="Transparent"
+                    FontSize="18" Width="48" Height="44" />
+            <TextBlock Grid.Column="1" Text="主页" Style="{StaticResource TitleStyle}"
+                       VerticalAlignment="Center" Margin="4,0" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1">
+        <StackPanel Padding="20,0,20,16">
+
+            <!-- Playlists Section -->
+            <TextBlock Text="播放列表" Style="{StaticResource TitleStyle}" Margin="0,0,0,12" />
+
+            <GridView ItemsSource="{x:Bind ViewModel.Playlists, Mode=OneWay}"
+                      SelectionMode="None" IsItemClickEnabled="True"
+                      ItemClick="OnPlaylistClick">
+                <GridView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <!-- 自适应：按宽度决定列数，每格 ~160 宽 -->
+                        <ItemsWrapGrid Orientation="Horizontal" ItemWidth="160" ItemHeight="84" />
+                    </ItemsPanelTemplate>
+                </GridView.ItemsPanel>
+                <GridView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Playlist">
+                        <Grid Margin="4" Background="{ThemeResource SurfaceBrush}"
+                              CornerRadius="4" Padding="12">
+                            <StackPanel VerticalAlignment="Bottom">
+                                <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStyle}"
+                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <TextBlock Style="{StaticResource CaptionStyle}">
+                                    <Run Text="{x:Bind Tracks.Count}" />
+                                    <Run Text=" 首" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+
+            <!-- Recent Section -->
+            <TextBlock Text="最近播放" Style="{StaticResource TitleStyle}" Margin="0,24,0,12" />
+
+            <ListView ItemsSource="{x:Bind ViewModel.RecentEntries, Mode=OneWay}"
+                      SelectionMode="None" IsItemClickEnabled="True"
+                      ItemClick="OnRecentEntryClick">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="MinHeight" Value="48" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:RecentTrackEntry">
+                        <Grid Padding="0,8" MinHeight="48">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="48" Height="48"
+                                  Background="{ThemeResource SurfaceBrush}" CornerRadius="4">
+                                <Rectangle Fill="{ThemeResource AccentBrush}"
+                                           Opacity="0.15" />
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8D6;"
+                                          FontSize="20" Foreground="{ThemeResource SecondaryTextBrush}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStyle}"
+                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <TextBlock Text="{x:Bind Artist}" Style="{StaticResource CaptionStyle}"
+                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2"
+                                       Text="{x:Bind LastPlayedRelative}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <!-- All Media Button -->
+            <Button Margin="0,24,0,0" HorizontalAlignment="Stretch"
+                    Click="OnAllMediaClick" Padding="16,14"
+                    Background="{ThemeResource SurfaceBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8F1;" FontSize="18"
+                              Foreground="{ThemeResource AccentBrush}" />
+                    <TextBlock Text="所有媒体" Margin="12,0,0,0" Style="{StaticResource BodyStyle}" />
+                </StackPanel>
+            </Button>
+
+        </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
