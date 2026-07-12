@@ -707,23 +707,55 @@ namespace Incyde.Services.Online
             return ids;
         }
 
+        // 私人FM 候选端点：部分服务端把 personal_fm/get 下线（404 接口未找到），
+        // 依次尝试，取第一个返回有效 data 的端点。
+        // v1/radio/get 为当前服务端生效端点，放在首位避免每次白跑 404。
+        private static readonly string[] FmCandidates = new[]
+        {
+            "v1/radio/get",
+            "personal_fm/v1",
+            "personal_fm/get",
+            "radio/get",
+        };
+
         /// <summary>私人FM一批歌曲（需登录）。每次返回几首，连续调用可累积。</summary>
         public async Task<List<AudioFile>> GetPersonalFmAsync()
         {
             var list = new List<AudioFile>();
-            try
+            foreach (var candidate in FmCandidates)
             {
-                var raw = await PostWeapiAsync("personal_fm/get", new JsonObject());
-                var root = JsonObject.Parse(raw);
-                var arr = Arr(root, "data");
-                if (arr != null)
-                    foreach (var item in arr)
+                try
+                {
+                    System.Diagnostics.Debug.WriteLine($"[Netease] GetPersonalFmAsync 尝试端点={candidate} IsLoggedIn={IsLoggedIn}");
+                    var raw = await PostWeapiAsync(candidate, new JsonObject());
+                    System.Diagnostics.Debug.WriteLine($"[Netease] GetPersonalFmAsync [{candidate}] raw len=" + (raw == null ? "null" : raw.Length.ToString())
+                        + " head=" + (raw != null && raw.Length > 400 ? raw.Substring(0, 400) : raw ?? ""));
+                    if (string.IsNullOrEmpty(raw) || raw.Contains("\"code\":404"))
                     {
-                        var af = BuildAudioFile(item.GetObject());
-                        if (af != null) list.Add(af);
+                        System.Diagnostics.Debug.WriteLine($"[Netease] GetPersonalFmAsync [{candidate}] 跳过(空响应或404)");
+                        continue;
                     }
+                    var root = JsonObject.Parse(raw);
+                    var arr = Arr(root, "data");
+                    System.Diagnostics.Debug.WriteLine($"[Netease] GetPersonalFmAsync [{candidate}] data=" + (arr == null ? "null" : arr.Count.ToString()));
+                    if (arr != null)
+                    {
+                        int ok = 0, nulled = 0;
+                        foreach (var item in arr)
+                        {
+                            var af = BuildAudioFile(item.GetObject());
+                            if (af != null) { list.Add(af); ok++; }
+                            else nulled++;
+                        }
+                        System.Diagnostics.Debug.WriteLine($"[Netease] GetPersonalFmAsync [{candidate}] 解析 ok={ok} nulled={nulled}");
+                        if (list.Count > 0) break; // 成功，停止尝试
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[Netease] GetPersonalFmAsync [{candidate}] 异常: {ex.Message}");
+                }
             }
-            catch { }
             return list;
         }
 
